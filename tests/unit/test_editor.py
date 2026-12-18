@@ -22,8 +22,7 @@ class TextEditorTests(unittest.TestCase):
 
     def test_keyboard(self):
         for key in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_BACKSPACE,
-                    pygame.K_DELETE, pygame.K_RETURN, pygame.K_KP_ENTER,
-                    pygame.K_UP):
+                    pygame.K_DELETE, pygame.K_RETURN, pygame.K_KP_ENTER,):
             event = pygame.event.Event(pygame.KEYDOWN, key=key)
             self.editor.handle_event(event)
         event = pygame.event.Event(pygame.TEXTINPUT, text='Я')
@@ -75,3 +74,58 @@ class TextEditorTests(unittest.TestCase):
         with patch('pygame.draw.rect'):
             self.editor.draw(surface, pygame.Rect(0, 0, 400, 400))
         self.assertEqual(self.editor._first_row, 0)
+
+    def test_press_up_arrow(self):
+        self.session.text = "ABCD\nABD"
+        self.session.cursor = 7
+
+        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_UP))
+
+
+        self.assertTrue(self.session.is_active)
+        self.session.move_cursor.assert_called_once_with(2)
+
+    def test_press_up_arrow_on_first_line(self):
+        self.session.text = "ABCD\nABD"
+        self.session.cursor = 3
+
+        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_UP))
+
+
+        self.assertTrue(self.session.is_active)
+        self.session.move_cursor.assert_called_once_with(3)
+
+    def test_press_down_arrow(self):
+        self.session.text = "ABCD\nABD"
+        self.session.cursor = 2
+
+        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_DOWN))
+
+
+        self.assertTrue(self.session.is_active)
+        self.session.move_cursor.assert_called_once_with(7)
+
+    def test_press_down_arrow_on_last_line(self):
+        self.session.text = "ABCD\nABD"
+        self.session.cursor = 7
+
+        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_DOWN))
+
+
+        self.assertTrue(self.session.is_active)
+        self.session.move_cursor.assert_called_once_with(7)
+
+    def test_press_up_and_down_go_through_empty_line(self):
+        self.session.text = "ABCD\n\nABD"
+        self.session.cursor = 2
+        self.session.move_cursor.side_effect = (lambda new_pos: setattr(self.session, "cursor", new_pos))
+
+        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_DOWN))
+        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_DOWN))
+        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_UP))
+        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_UP))
+
+        moves = [c.args[0] for c in self.session.move_cursor.call_args_list]
+        self.assertEqual([5, 8, 5, 2], moves)
+
+

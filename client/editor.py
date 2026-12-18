@@ -1,3 +1,5 @@
+from itertools import accumulate
+
 import pygame
 from client import config
 
@@ -12,6 +14,7 @@ class TextEditor:
         self._first_row = 0
         self._scroll_x = 0
         self._blink_start = pygame.time.get_ticks()
+        self._preferred_cursor_col = -1
 
     def handle_event(self, event):
         if not self._session.is_active:
@@ -19,17 +22,27 @@ class TextEditor:
 
         if event.type == pygame.TEXTINPUT:
             self._session.insert(event.text)
+            self._preferred_cursor_col = -1
         elif event.type == pygame.KEYDOWN:
             if event.key == pygame.K_LEFT:
                 self._session.move_cursor(self._session.cursor - 1)
+                self._preferred_cursor_col = -1
             elif event.key == pygame.K_RIGHT:
                 self._session.move_cursor(self._session.cursor + 1)
+                self._preferred_cursor_col = -1
+            elif event.key == pygame.K_UP:
+                self._session.move_cursor(self._find_up_cursor_pos())
+            elif event.key == pygame.K_DOWN:
+                self._session.move_cursor(self._find_down_cursor_pos())
             elif event.key == pygame.K_BACKSPACE:
                 self._session.backspace()
+                self._preferred_cursor_col = -1
             elif event.key == pygame.K_DELETE:
                 self._session.delete()
+                self._preferred_cursor_col = -1
             elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
                 self._session.insert("\n")
+                self._preferred_cursor_col = -1
             else:
                 return
         else:
@@ -92,3 +105,51 @@ class TextEditor:
             self._scroll_x = cursor_x
         elif cursor_x > self._scroll_x + available_width:
             self._scroll_x = cursor_x - available_width
+
+    def _find_up_cursor_pos(self):
+        if not self._session.is_active:
+            raise ValueError("try to find up character on not active session")#TODO: problem if previous line is smaller
+        text = self._session.text
+        before_cursor = text[:self._session.cursor]
+        row = before_cursor.count("\n")
+        rows = text.split("\n")
+        if row == 0:
+            return self._session.cursor
+
+        cursor_line_pos = self._preferred_cursor_col
+        if self._preferred_cursor_col == -1:
+            cursor_line_pos = self._get_cursor_line_pos()
+
+        if len(rows[row-1]) < cursor_line_pos:
+            self._preferred_cursor_col = cursor_line_pos
+            cursor_line_pos = len(rows[row-1])
+        return sum([len(line)+1 for line in rows[0:row - 1]]) + cursor_line_pos
+
+    def _find_down_cursor_pos(self):
+        if not self._session.is_active:
+            raise ValueError("try to find down character on not active session")#TODO: problem if next line is smaller
+        text = self._session.text
+        before_cursor = text[:self._session.cursor]
+        row = before_cursor.count("\n")
+        rows = text.split("\n")
+        if row == len(rows) - 1:
+            return self._session.cursor
+
+        cursor_line_pos = self._preferred_cursor_col
+        if self._preferred_cursor_col == -1:
+            cursor_line_pos = self._get_cursor_line_pos()
+
+        if len(rows[row + 1]) < cursor_line_pos:
+            self._preferred_cursor_col = cursor_line_pos
+            cursor_line_pos = len(rows[row + 1])
+        return sum([len(line) + 1 for line in rows[0:row + 1]]) + cursor_line_pos
+
+
+    def _get_cursor_line_pos(self):
+        if not self._session.is_active:
+            raise ValueError("try to get cursor line on not active session")
+        text = self._session.text
+        before_cursor = text[:self._session.cursor]
+        row = before_cursor.count("\n")
+        rows = text.split("\n")
+        return self._session.cursor - sum([len(line)+1 for line in rows[0:row]])

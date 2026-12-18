@@ -79,8 +79,8 @@ class TextEditorTests(unittest.TestCase):
         self.session.text = "ABCD\nABD"
         self.session.cursor = 7
 
-        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_UP))
-
+        self.editor.handle_event(
+            pygame.event.Event(pygame.KEYDOWN, key=pygame.K_UP))
 
         self.assertTrue(self.session.is_active)
         self.session.move_cursor.assert_called_once_with(2)
@@ -89,8 +89,8 @@ class TextEditorTests(unittest.TestCase):
         self.session.text = "ABCD\nABD"
         self.session.cursor = 3
 
-        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_UP))
-
+        self.editor.handle_event(
+            pygame.event.Event(pygame.KEYDOWN, key=pygame.K_UP))
 
         self.assertTrue(self.session.is_active)
         self.session.move_cursor.assert_called_once_with(3)
@@ -99,8 +99,8 @@ class TextEditorTests(unittest.TestCase):
         self.session.text = "ABCD\nABD"
         self.session.cursor = 2
 
-        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_DOWN))
-
+        self.editor.handle_event(
+            pygame.event.Event(pygame.KEYDOWN, key=pygame.K_DOWN))
 
         self.assertTrue(self.session.is_active)
         self.session.move_cursor.assert_called_once_with(7)
@@ -109,8 +109,8 @@ class TextEditorTests(unittest.TestCase):
         self.session.text = "ABCD\nABD"
         self.session.cursor = 7
 
-        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_DOWN))
-
+        self.editor.handle_event(
+            pygame.event.Event(pygame.KEYDOWN, key=pygame.K_DOWN))
 
         self.assertTrue(self.session.is_active)
         self.session.move_cursor.assert_called_once_with(7)
@@ -118,14 +118,17 @@ class TextEditorTests(unittest.TestCase):
     def test_press_up_and_down_go_through_empty_line(self):
         self.session.text = "ABCD\n\nABD"
         self.session.cursor = 2
-        self.session.move_cursor.side_effect = (lambda new_pos: setattr(self.session, "cursor", new_pos))
+        self.session.move_cursor.side_effect = (
+            lambda new_pos: setattr(self.session, "cursor", new_pos))
 
-        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_DOWN))
-        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_DOWN))
-        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_UP))
-        self.editor.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_UP))
+        self.editor.handle_event(
+            pygame.event.Event(pygame.KEYDOWN, key=pygame.K_DOWN))
+        self.editor.handle_event(
+            pygame.event.Event(pygame.KEYDOWN, key=pygame.K_DOWN))
+        self.editor.handle_event(
+            pygame.event.Event(pygame.KEYDOWN, key=pygame.K_UP))
+        self.editor.handle_event(
+            pygame.event.Event(pygame.KEYDOWN, key=pygame.K_UP))
 
         moves = [c.args[0] for c in self.session.move_cursor.call_args_list]
         self.assertEqual([5, 8, 5, 2], moves)
-
-

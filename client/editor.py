@@ -108,7 +108,8 @@ class TextEditor:
 
     def _find_up_cursor_pos(self):
         if not self._session.is_active:
-            raise ValueError("try to find up character on not active session")#TODO: problem if previous line is smaller
+            raise ValueError(
+                "try to find up character on not active session")
         text = self._session.text
         before_cursor = text[:self._session.cursor]
         row = before_cursor.count("\n")
@@ -120,14 +121,16 @@ class TextEditor:
         if self._preferred_cursor_col == -1:
             cursor_line_pos = self._get_cursor_line_pos()
 
-        if len(rows[row-1]) < cursor_line_pos:
+        if len(rows[row - 1]) < cursor_line_pos:
             self._preferred_cursor_col = cursor_line_pos
-            cursor_line_pos = len(rows[row-1])
-        return sum([len(line)+1 for line in rows[0:row - 1]]) + cursor_line_pos
+            cursor_line_pos = len(rows[row - 1])
+        return (sum([len(line) + 1 for line in rows[0:row - 1]])
+                + cursor_line_pos)
 
     def _find_down_cursor_pos(self):
         if not self._session.is_active:
-            raise ValueError("try to find down character on not active session")#TODO: problem if next line is smaller
+            raise ValueError(
+                "try to find down character on not active session")
         text = self._session.text
         before_cursor = text[:self._session.cursor]
         row = before_cursor.count("\n")
@@ -142,8 +145,8 @@ class TextEditor:
         if len(rows[row + 1]) < cursor_line_pos:
             self._preferred_cursor_col = cursor_line_pos
             cursor_line_pos = len(rows[row + 1])
-        return sum([len(line) + 1 for line in rows[0:row + 1]]) + cursor_line_pos
-
+        return sum(
+            [len(line) + 1 for line in rows[0:row + 1]]) + cursor_line_pos
 
     def _get_cursor_line_pos(self):
         if not self._session.is_active:
@@ -152,4 +155,5 @@ class TextEditor:
         before_cursor = text[:self._session.cursor]
         row = before_cursor.count("\n")
         rows = text.split("\n")
-        return self._session.cursor - sum([len(line)+1 for line in rows[0:row]])
+        return self._session.cursor - sum(
+            [len(line) + 1 for line in rows[0:row]])

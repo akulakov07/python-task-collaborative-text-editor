@@ -1,3 +1,6 @@
--r client/requirements.txt
+-r requirements.txt
+
+pytest
+pytest-cov
 coverage
 pycodestyle
